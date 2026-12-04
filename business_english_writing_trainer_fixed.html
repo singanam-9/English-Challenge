@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비즈니스 영어 작문 트레이너</title>
+<style>
+:root{--bg:#0b1020;--panel:rgba(20,28,50,.88);--line:rgba(180,198,255,.17);--text:#eef2ff;--muted:#aab6d3;--accent:#8b9cff;--mint:#64e3c2;--good:#65e6ad;--bad:#ff9aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}.wrap{width:min(900px,92vw);margin:auto;padding:32px 0 60px}
+header{display:flex;gap:13px;align-items:center;margin-bottom:22px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#b78bff);display:grid;place-items:center;font-size:24px}
+h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.04em}header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);backdrop-filter:blur(15px);box-shadow:0 18px 60px #0003;margin-bottom:16px}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--mint);font-weight:800}.intro{color:var(--muted);line-height:1.7}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}select,input,textarea{background:#101a32;border:1px solid #394768;color:var(--text);border-radius:12px;padding:12px;font:inherit}select{min-width:210px}
+button{border:0;border-radius:12px;padding:12px 17px;background:linear-gradient(135deg,var(--accent),#b18cff);color:#10152b;font-weight:750;font-size:14px;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#202c49;border:1px solid #3b4a70;color:#e9edff}.ghost{background:transparent;border:1px solid #465477;color:#dce4ff}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.stat{background:#101a32;border:1px solid var(--line);border-radius:12px;padding:9px 13px;color:var(--muted);font-size:13px}.stat b{color:var(--text);font-size:16px;margin-left:5px}
+.progress{height:7px;background:#25314e;border-radius:9px;overflow:hidden;margin:18px 0 8px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--mint));transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:13px}.tag{color:var(--mint);font-weight:700}.prompt{font-size:clamp(20px,3vw,25px);line-height:1.55;font-weight:750;margin:18px 0 8px}.subprompt{color:var(--muted);font-size:13px;margin-bottom:16px}
+textarea{width:100%;min-height:115px;resize:vertical;line-height:1.6;font-size:16px}textarea:focus,input:focus,select:focus{outline:2px solid #8b9cff66;border-color:var(--accent)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.feedback{margin-top:17px;padding:16px;border-radius:14px;background:#101a32;border:1px solid var(--line);line-height:1.7}.feedback.good{border-color:#65e6ad88}.feedback.bad{border-color:#ff9aaa88}
+.feedback h3{font-size:15px;margin:0 0 7px}.model{font-weight:700;color:#c8f8e3}.small{font-size:13px;color:var(--muted)}.hidden{display:none}.foot{font-size:12px;color:#9ba8c7;line-height:1.6;margin:12px 2px}
+.list{display:grid;gap:8px}.item{padding:12px 14px;border-radius:12px;background:#101a32;border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.item small{color:var(--muted)}
+@media(max-width:560px){.toolbar select{width:100%}.toolbar button{flex:1}.actions button{flex:1}.wrap{padding-top:22px}}
+</style></head>
+<body>
+<canvas id="bg"></canvas><main class="wrap">
+<header><div class="logo">✍️</div><div><h1>비즈니스 영어 작문 트레이너</h1><p>한국어를 보고 영어로 써보는 해외영업 실전 문장 훈련</p></div></header>
+<section class="panel">
+<div class="eyebrow">YOUR BUSINESS ENGLISH NOTEBOOK</div>
+<h2 style="margin:8px 0">랜덤 영어 작문 연습</h2>
+<p class="intro">주제를 고를 필요 없이 전체 학습 문장 중에서 무작위로 한 문제씩 출제합니다. 영어로 답하고 피드백을 받은 뒤 다음 문제로 넘어가세요.</p>
+<div class="toolbar"><button id="start">랜덤으로 연습 시작</button><button id="wrongOnly" class="secondary">오답 복습</button></div>
+<div class="stats"><div class="stat">누적 풀이<b id="total">0</b></div><div class="stat">정답<b id="correct">0</b></div><div class="stat">정답률<b id="rate">0%</b></div><div class="stat">오답 노트<b id="wrongCount">0</b></div></div>
+</section>
+<section class="panel hidden" id="quiz">
+<div class="qmeta"><span id="topic" class="tag"></span><span id="counter"></span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="prompt" id="korean"></div><div class="subprompt">아래 문장을 자연스러운 비즈니스 영어로 작성해 보세요.</div>
+<textarea id="answer" placeholder="Type your English sentence here..." spellcheck="false"></textarea>
+<div class="actions"><button id="check">답안 확인</button><button id="hint" class="secondary">힌트 보기</button><button id="skip" class="ghost">건너뛰기</button></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<div class="actions hidden" id="after"><button id="next">다음 문제 →</button><button id="saveWrong" class="secondary">오답 노트에 저장</button></div>
+</section>
+<section class="panel hidden" id="summary"><h2>이번 연습 결과</h2><div id="summaryText" class="intro"></div><div id="wrongList" class="list"></div><div class="actions"><button id="again">한 번 더 연습</button></div></section>
+<p class="foot">참고: 이 파일은 별도 서버나 API 키 없이 작동하는 오프라인형 연습 도구입니다. 자동 피드백은 기준 문장과 핵심 표현을 비교하는 방식이므로, 모든 동의어·문법적 변형을 AI처럼 완벽하게 판정하지는 못합니다. 의미가 맞는 다른 표현도 오답으로 표시될 수 있으며, 기준 문장과 비교해 참고해 주세요.</p>
+</main>
+<script>
+const bank = [
+{c:"생산능력·물량",k:"제한된 생산능력으로 인해 요청하신 물량 전량을 공급하지 못할 수도 있습니다.",a:"Due to limited production capacity, we may not be able to supply the full volume requested.",v:["Due to limited production capacity, we may not be able to accommodate the full volume requested.","Given our current production capacity constraints, it may be difficult to accommodate the full volume requested."],h:"Due to limited production capacity / we may not be able to / the full volume requested"},
+{c:"생산능력·물량",k:"현재 공장 가동률이 높은 수준이어서 추가 물량을 수용하기 어려울 수 있습니다.",a:"Our factory is currently operating at a high utilization rate, so it may be difficult to accommodate additional volume.",v:[],h:"Our factory is currently operating at a high utilization rate / accommodate additional volume"},
+{c:"생산능력·물량",k:"요청하신 전체 물량을 공급하지 못할 수도 있습니다.",a:"We may not be able to supply the full volume requested.",v:["We may not be able to accommodate the full volume requested."],h:"We may not be able to / supply / the full volume requested"},
+{c:"생산능력·물량",k:"고객이 연간 목표 물량을 20% 늘려 달라고 요청했지만, 확답하기 전에 생산능력을 확인해야 합니다.",a:"The customer has requested a 20% increase in the annual target volume, but we need to verify production capacity before making any commitment.",v:[],h:"a 20% increase in the annual target volume / verify production capacity / make a commitment"},
+{c:"생산능력·물량",k:"향후 사업 성장을 지원하기 위해 생산능력 확대 방안을 검토하고 있습니다.",a:"To support your future business growth, we are reviewing options to expand our production capacity.",v:[],h:"To support your future business growth / review options / expand production capacity"},
+{c:"생산능력·물량",k:"현재로서는 해당 요청에 확답할 수 없지만, 공급 안정성을 확보하기 위해 최선을 다하고 있습니다.",a:"At this point, we cannot commit to that yet, but we are doing our best to ensure supply stability.",v:[],h:"At this point / cannot commit to that / ensure supply stability"},
+{c:"수요예측·생산계획",k:"생산 계획을 수립할 수 있도록 내년도 판매 예측을 공유해 주시면 감사하겠습니다.",a:"Please share your sales forecast for next year, as it would help us establish our production plan.",v:["We would appreciate it if you could share your sales forecast for next year."],h:"Please share your sales forecast / as it would help us / establish our production plan"},
+{c:"수요예측·생산계획",k:"공급 안정성을 확보하기 위해 향후 3개월간의 수요 예측을 공유해 주시면 감사하겠습니다.",a:"To ensure supply stability, we would appreciate it if you could share your demand forecast for the next three months.",v:["To ensure supply stability, we'd appreciate a three-month demand forecast from your side."],h:"To ensure supply stability / demand forecast / for the next three months"},
+{c:"수요예측·생산계획",k:"정확한 예측일 필요는 없습니다. 대략적인 예측만으로도 큰 도움이 됩니다.",a:"We don't need an exact forecast. Even a rough forecast would be very helpful.",v:[],h:"an exact forecast / a rough forecast / very helpful"},
+{c:"수요예측·생산계획",k:"내년도 생산능력 배분을 더 긍정적으로 검토할 수 있도록 12개월 수요 예측을 보내주시면 좋겠습니다.",a:"If you can share a 12-month forecast, we will review capacity allocation more favorably.",v:[],h:"12-month forecast / review capacity allocation more favorably"},
+{c:"수요예측·생산계획",k:"이번 주에 예측을 보내주시면 다음 주 월요일까지 초기 생산능력 평가를 제공할 수 있습니다.",a:"If we receive your forecast this week, we can provide an initial capacity assessment by next Monday.",v:[],h:"receive your forecast this week / initial capacity assessment / by next Monday"},
+{c:"가격·할인 협상",k:"원자재 가격 상승으로 인해 추가 할인을 제공하기 어려울 수 있습니다.",a:"We may not be able to offer any additional discount due to rising raw material costs.",v:["We fully understand your request. However, we regret that we are unable to offer any additional discount due to rising raw material costs."],h:"We may not be able to offer / additional discount / due to rising raw material costs"},
+{c:"가격·할인 협상",k:"현재 가격 수준에서는 목표 마진을 달성하기 어려우므로 가격을 재검토해 주시면 감사하겠습니다.",a:"We would appreciate it if you could review the price, as it is difficult for us to achieve our target margin at the current level.",v:[],h:"review the price / achieve our target margin / at the current level"},
+{c:"가격·할인 협상",k:"귀사의 제안을 이해하며 추가 할인을 요청하시는 이유도 충분히 이해합니다.",a:"We fully understand your situation and why you are requesting an additional discount.",v:[],h:"We fully understand your situation / why you are requesting / additional discount"},
+{c:"가격·할인 협상",k:"가격만이 아니라 제품 품질, 공급 신뢰성, 장기적인 파트너십 측면에서도 우리의 가치를 제공한다고 생각합니다.",a:"We respect your competitor's offer. However, we believe our product quality, supply reliability, and long-term partnership provide value beyond price alone.",v:["We believe our value goes beyond price."],h:"product quality / supply reliability / value beyond price alone"},
+{c:"납기·주문",k:"긴급 주문이므로 가능한 한 빨리 발주서(PO)를 보내주시면 감사하겠습니다.",a:"As this is an urgent order, we would appreciate it if you could send us the PO at your earliest convenience.",v:["As this is an urgent order, we would appreciate it if you could send us the PO as soon as possible."],h:"urgent order / send us the PO / at your earliest convenience"},
+{c:"납기·주문",k:"현재 재고 부족으로 인해 12월 선적은 어려울 것으로 보입니다.",a:"Due to the current inventory shortage, a December shipment is unlikely.",v:[],h:"Due to / inventory shortage / December shipment is unlikely"},
+{c:"납기·주문",k:"요청하신 정확한 납기를 보장할 수는 없지만, 납기를 맞추기 위해 최선을 다하고 있습니다.",a:"We may not be able to guarantee the exact delivery date, but we are doing our best to meet it.",v:["At this point, we cannot guarantee the delivery date. However, we are making every effort to meet the requested schedule."],h:"guarantee the exact delivery date / do our best / meet it"},
+{c:"납기·주문",k:"고객의 납기 요구사항을 충족하기 위해 생산 일정을 조정하고 있습니다.",a:"The production schedule is being adjusted to meet the customer's delivery requirements.",v:[],h:"The production schedule / is being adjusted / delivery requirements"},
+{c:"문제 대응·회신",k:"현재 해당 문제를 확인 중이며, 근본 원인을 파악하는 대로 회신드리겠습니다.",a:"We are currently looking into the issue and will get back to you once we identify the root cause.",v:["We are currently looking into the issue and will get back to you shortly."],h:"looking into the issue / get back to you / identify the root cause"},
+{c:"문제 대응·회신",k:"불편을 끼쳐 드려 죄송합니다. 문제를 조사한 후 곧 회신드리겠습니다.",a:"We apologize for any inconvenience caused. We will investigate the issue and get back to you shortly.",v:[],h:"apologize for any inconvenience caused / investigate the issue / shortly"},
+{c:"문제 대응·회신",k:"내부 검토 후 다음 주까지 의견을 전달드리겠습니다.",a:"After our internal review, we will provide our feedback by next week.",v:["We'll get back to you by next week after our internal review.","Following our internal review, we will provide our feedback by next week."],h:"After our internal review / provide our feedback / by next week"},
+{c:"문제 대응·회신",k:"이 문제가 다시 발생하지 않도록 내부 절차를 강화하겠습니다.",a:"We will strengthen our internal processes to ensure this issue does not happen again.",v:[],h:"strengthen our internal processes / ensure / does not happen again"},
+{c:"파트너십·협상",k:"양측 모두에게 이로운 해결책을 찾기를 바랍니다.",a:"We hope to find a mutually beneficial solution.",v:["We look forward to finding a mutually beneficial solution."],h:"mutually beneficial / solution"},
+{c:"파트너십·협상",k:"귀사와의 파트너십을 매우 소중하게 생각하며, 현재 시장에서 겪고 계신 어려움을 충분히 이해합니다.",a:"We highly value our partnership with your company and fully understand the challenges you are facing in the current market.",v:[],h:"highly value our partnership / fully understand / challenges"},
+{c:"파트너십·협상",k:"귀사의 지속적인 성원에 감사드리며, 앞으로 수년간 파트너십을 더욱 강화해 나가기를 기대합니다.",a:"Thank you for your continued support, and we look forward to strengthening our partnership in the years ahead.",v:[],h:"continued support / look forward to / strengthening our partnership"},
+{c:"파트너십·협상",k:"최소한 귀사의 예측 물량을 생산능력 계획 과정에서 우선적으로 고려하겠다고 약속드릴 수 있습니다.",a:"At a minimum, we can commit to prioritizing your forecast in our capacity planning process.",v:[],h:"At a minimum / commit to prioritizing / capacity planning process"},
+{c:"파트너십·협상",k:"추가 생산능력을 확보할 가능성을 높일 수 있을 것입니다.",a:"It will increase the likelihood of securing additional capacity.",v:[],h:"increase the likelihood of / securing additional capacity"},
+{c:"일상·미팅",k:"오늘은 꽤 바빴지만 생산적인 하루였습니다.",a:"It's been a busy day, but a productive one.",v:["Today was quite busy."],h:"It's been / a busy day / a productive one"},
+{c:"일상·미팅",k:"회의가 예상보다 길어지고 있어서 고객 미팅에 늦을 수도 있습니다.",a:"Our meeting is running longer than expected, so I may be late for the customer meeting.",v:[],h:"running longer than expected / may be late / customer meeting"}
+];
+const $=id=>document.getElementById(id);let queue=[],idx=0,done=0,correct=0,wrong=[],current=null,answered=false;
+function loadStats(){try{const raw=window.localStorage.getItem("bizEngStats");const parsed=raw?JSON.parse(raw):null;if(parsed&&typeof parsed==="object")return {total:Number(parsed.total)||0,correct:Number(parsed.correct)||0,wrong:Array.isArray(parsed.wrong)?parsed.wrong.filter(x=>Number.isInteger(x)&&x>=0&&x<bank.length):[]};}catch(e){}return {total:0,correct:0,wrong:[]};}
+let stats=loadStats();
+function saveStats(){try{window.localStorage.setItem("bizEngStats",JSON.stringify(stats));}catch(e){}$("total").textContent=stats.total;$("correct").textContent=stats.correct;$("rate").textContent=stats.total?Math.round(stats.correct/stats.total*100)+"%":"0%";$("wrongCount").textContent=stats.wrong.length}
+function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']/g," ").replace(/\s+/g," ").trim()}
+function start(onlyWrong=false){let base=onlyWrong?stats.wrong.map(w=>bank[w]).filter(Boolean):bank.slice();if(!base.length){alert("복습할 오답이 없습니다.");return}
+queue=base.map(q=>bank.indexOf(q)).sort(()=>Math.random()-.5);idx=0;done=0;correct=0;wrong=[];$("summary").classList.add("hidden");$("quiz").classList.remove("hidden");show()}
+function show(){current=bank[queue[idx]];answered=false;$("topic").textContent=current.c;$("counter").textContent=`${idx+1} / ${queue.length}`;$("bar").style.width=(idx/queue.length*100)+"%";$("korean").textContent=current.k;$("answer").value="";$("answer").disabled=false;$("feedback").classList.add("hidden");$("after").classList.add("hidden");$("check").disabled=false;try{$("answer").focus()}catch(e){}}
+function evaluate(){let user=$("answer").value.trim();if(!user){try{$("answer").focus()}catch(e){};return}let n=norm(user),targets=[current.a,...current.v].map(norm);let exact=targets.some(t=>t===n);let words=norm(current.a).split(" ");let missing=words.filter(w=>w.length>2&&!n.split(" ").includes(w));let overlap=1-missing.length/Math.max(words.length,1);let good=exact||overlap>=.78;answered=true;done++;if(good)correct++;stats.total++;if(good)stats.correct++;else if(!stats.wrong.includes(queue[idx]))stats.wrong.push(queue[idx]);saveStats();
+let box=$("feedback");box.className="feedback "+(good?"good":"bad");let title=good?"좋아요! 핵심 문장을 잘 작성했어요.":"조금 더 다듬어 볼까요?";let miss=missing.length?`<p><b>기준 문장에서 빠졌을 수 있는 표현:</b> ${missing.slice(0,9).join(", ")}</p>`:"<p>핵심 단어는 대부분 포함되어 있어요. 어순과 문법을 기준 문장과 비교해 보세요.</p>";
+box.innerHTML=`<h3>${title}</h3><p><b>작성한 문장:</b> ${escapeHtml(user)}</p><p><b>추천 답안:</b><br><span class="model">${escapeHtml(current.a)}</span></p>${miss}<p class="small">다른 자연스러운 표현도 가능하지만, 이 자동 채점기는 기준 문장과 핵심 단어를 중심으로 확인합니다.</p>`;
+$("answer").disabled=true;$("check").disabled=true;$("after").classList.remove("hidden");$("saveWrong").textContent=stats.wrong.includes(queue[idx])?"오답 노트에 저장됨":"오답 노트에 저장";
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function next(){idx++;if(idx>=queue.length){finish();return}show()}
+function finish(){$("quiz").classList.add("hidden");$("summary").classList.remove("hidden");$("summaryText").innerHTML=`이번에는 <b>${done}문제</b> 중 <b>${correct}문제</b>를 기준 문장과 핵심 표현에 맞게 작성했어요. 정답률: <b>${done?Math.round(correct/done*100):0}%</b>`;$("bar").style.width="100%";$("wrongList").innerHTML=wrong.length?wrong.map(i=>`<div class="item"><span>${escapeHtml(bank[i].k)}</span><small>${escapeHtml(bank[i].a)}</small></div>`).join(""):"<p class='small'>이번 세션에서 저장된 오답이 없습니다.</p>"}
+$("start").onclick=()=>start(false);$("wrongOnly").onclick=()=>start(true);$("check").onclick=evaluate;$("next").onclick=next;$("skip").onclick=()=>{if(confirm("이 문제를 건너뛸까요?"))next()};$("hint").onclick=()=>{let f=$("feedback");f.className="feedback";f.innerHTML=`<h3>힌트</h3><p>${escapeHtml(current.h)}</p>`;f.classList.remove("hidden")};$("saveWrong").onclick=()=>{let i=queue[idx];if(!stats.wrong.includes(i))stats.wrong.push(i);saveStats();$("saveWrong").textContent="오답 노트에 저장됨"};$("again").onclick=()=>start(false);$("answer").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!answered)evaluate()});saveStats();
+// Canvas ambient background
+const c=$("bg"),ctx=c&&c.getContext?c.getContext("2d"):null;let dots=[];if(ctx){function resize(){const w=window.innerWidth||360,h=window.innerHeight||640,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);dots=Array.from({length:55},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,v:Math.random()*.22+.04}))}function draw(){const w=window.innerWidth||360,h=window.innerHeight||640;ctx.clearRect(0,0,w,h);for(const d of dots){d.y-=d.v;if(d.y<0)d.y=h;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fillStyle="rgba(150,170,255,.32)";ctx.fill()}if(window.requestAnimationFrame)requestAnimationFrame(draw)}if(window.addEventListener)window.addEventListener("resize",resize);resize();draw();}
+</script></body></html>
