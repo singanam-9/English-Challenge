@@ -21,6 +21,42 @@ textarea{width:100%;min-height:115px;resize:vertical;line-height:1.6;font-size:1
 .feedback h3{font-size:15px;margin:0 0 7px}.model{font-weight:700;color:#c8f8e3}.small{font-size:13px;color:var(--muted)}.hidden{display:none}.foot{font-size:12px;color:#9ba8c7;line-height:1.6;margin:12px 2px}
 .list{display:grid;gap:8px}.item{padding:12px 14px;border-radius:12px;background:#101a32;border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.item small{color:var(--muted)}
 @media(max-width:560px){.toolbar select{width:100%}.toolbar button{flex:1}.actions button{flex:1}.wrap{padding-top:22px}}
+
+/* Bright, friendly study theme */
+:root{
+ --bg:#f3f8ff;--panel:#ffffff;--line:#dce8f7;--text:#24324b;--muted:#667892;
+ --accent:#4f8df7;--mint:#18b89a;--good:#16865f;--bad:#d65b6b;
+}
+body{background:linear-gradient(145deg,#f2f8ff 0%,#fff8f1 52%,#f3fbf8 100%);color:var(--text)}
+.panel{background:rgba(255,255,255,.94);border:1px solid var(--line);box-shadow:0 10px 30px rgba(69,112,165,.09);backdrop-filter:none}
+header p,.intro,.small,.foot{color:var(--muted)}
+.logo{background:linear-gradient(135deg,#78b7ff,#9be7d2)}
+.eyebrow,.tag{color:#159b83}
+select,input,textarea{background:#fbfdff;border:1px solid #cbd9ec;color:#24324b}
+button{background:linear-gradient(135deg,#4f8df7,#79a9ff);color:#fff;box-shadow:0 3px 9px rgba(79,141,247,.16)}
+.secondary{background:#eaf3ff;border:1px solid #d2e3fb;color:#315b91;box-shadow:none}
+.ghost{background:#fff;border:1px solid #d6e1ef;color:#536780;box-shadow:none}
+.stat,.item{background:#f7faff;border:1px solid #e1eaf5;color:#60728b}
+.stat b{color:#263750}
+.progress{background:#e5edf8}.bar{background:linear-gradient(90deg,#69a4ff,#58d2b7)}
+.feedback{background:#f7faff;border:1px solid #dce8f7}
+.feedback.good{background:#effbf5;border-color:#bcebd4}
+.feedback.bad{background:#fff5f5;border-color:#f4c9ce}
+.model{color:#147a60}
+.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.manager-grid .full{grid-column:1/-1}
+.field-label{display:block;font-size:13px;font-weight:750;margin:0 0 6px;color:#425875}
+.manager-grid input,.manager-grid textarea{width:100%;min-width:0}
+.manager-grid textarea{min-height:82px}
+.manager-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item-copy{min-width:0;flex:1}
+.item-copy strong{display:block;font-size:14px;line-height:1.5}
+.item-copy small{display:block;line-height:1.5;margin-top:3px}
+.item-buttons{display:flex;gap:6px;flex-shrink:0}
+.item-buttons button{padding:8px 10px;font-size:12px}
+.notice{padding:11px 13px;border-radius:12px;background:#eef8ff;color:#426486;font-size:13px;line-height:1.6}
+@media(max-width:560px){.manager-grid{grid-template-columns:1fr}.manager-grid .full{grid-column:auto}.item{align-items:flex-start}.item-buttons{flex-direction:column}}
+
 </style></head>
 <body>
 <canvas id="bg"></canvas><main class="wrap">
@@ -41,10 +77,31 @@ textarea{width:100%;min-height:115px;resize:vertical;line-height:1.6;font-size:1
 <div class="actions hidden" id="after"><button id="next">다음 문제 →</button><button id="saveWrong" class="secondary">오답 노트에 저장</button></div>
 </section>
 <section class="panel hidden" id="summary"><h2>이번 연습 결과</h2><div id="summaryText" class="intro"></div><div id="wrongList" class="list"></div><div class="actions"><button id="again">한 번 더 연습</button></div></section>
+
+<section class="panel" id="notebook">
+ <div class="manager-head">
+  <div><div class="eyebrow">MY SENTENCE NOTEBOOK</div><h2 style="margin:7px 0 3px">나만의 학습 문장</h2></div>
+  <span class="tag" id="customCount">추가 문장 0개</span>
+ </div>
+ <p class="intro">새로운 한국어 문장과 영어 모범답안을 저장하세요. 저장한 문장은 랜덤 연습에 자동으로 포함됩니다.</p>
+ <div class="manager-grid">
+  <div><label class="field-label" for="newTopic">주제</label><input id="newTopic" maxlength="30" placeholder="예: 선적·운송"></div>
+  <div><label class="field-label" for="newKorean">한국어 문장</label><textarea id="newKorean" maxlength="300" placeholder="연습할 한국어 문장을 입력하세요."></textarea></div>
+  <div class="full"><label class="field-label" for="newEnglish">영어 모범답안</label><textarea id="newEnglish" maxlength="500" placeholder="영어 모범답안을 입력하세요."></textarea></div>
+ </div>
+ <div class="actions">
+  <button id="addSentence">＋ 문장 저장</button>
+  <button id="cancelEdit" class="secondary hidden">수정 취소</button>
+ </div>
+ <div class="notice">저장한 문장은 현재 iPhone의 Safari에 보관됩니다. 같은 기기·브라우저에서는 앱을 다시 열어도 유지되지만, 다른 기기와 자동 동기화되지는 않습니다.</div>
+ <div class="manager-head" style="margin:18px 0 9px"><strong>내가 추가한 문장</strong><span class="small">수정하거나 삭제할 수 있어요.</span></div>
+ <div id="customList" class="list"><p class="small">아직 추가한 문장이 없습니다.</p></div>
+</section>
+
 <p class="foot">참고: 이 파일은 별도 서버나 API 키 없이 작동하는 오프라인형 연습 도구입니다. 자동 피드백은 기준 문장과 핵심 표현을 비교하는 방식이므로, 모든 동의어·문법적 변형을 AI처럼 완벽하게 판정하지는 못합니다. 의미가 맞는 다른 표현도 오답으로 표시될 수 있으며, 기준 문장과 비교해 참고해 주세요.</p>
 </main>
 <script>
-const bank = [
+let bank = [
 {c:"생산능력·물량",k:"제한된 생산능력으로 인해 요청하신 물량 전량을 공급하지 못할 수도 있습니다.",a:"Due to limited production capacity, we may not be able to supply the full volume requested.",v:["Due to limited production capacity, we may not be able to accommodate the full volume requested.","Given our current production capacity constraints, it may be difficult to accommodate the full volume requested."],h:"Due to limited production capacity / we may not be able to / the full volume requested"},
 {c:"생산능력·물량",k:"현재 공장 가동률이 높은 수준이어서 추가 물량을 수용하기 어려울 수 있습니다.",a:"Our factory is currently operating at a high utilization rate, so it may be difficult to accommodate additional volume.",v:[],h:"Our factory is currently operating at a high utilization rate / accommodate additional volume"},
 {c:"생산능력·물량",k:"요청하신 전체 물량을 공급하지 못할 수도 있습니다.",a:"We may not be able to supply the full volume requested.",v:["We may not be able to accommodate the full volume requested."],h:"We may not be able to / supply / the full volume requested"},
@@ -76,6 +133,17 @@ const bank = [
 {c:"일상·미팅",k:"오늘은 꽤 바빴지만 생산적인 하루였습니다.",a:"It's been a busy day, but a productive one.",v:["Today was quite busy."],h:"It's been / a busy day / a productive one"},
 {c:"일상·미팅",k:"회의가 예상보다 길어지고 있어서 고객 미팅에 늦을 수도 있습니다.",a:"Our meeting is running longer than expected, so I may be late for the customer meeting.",v:[],h:"running longer than expected / may be late / customer meeting"}
 ];
+const CUSTOM_KEY = "bizEngCustomSentences";
+function readCustomSentences(){
+ try{
+  const value=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");
+  return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.k==="string"&&typeof x.a==="string"):[];
+ }catch(e){return []}
+}
+let customSentences=readCustomSentences();
+function rebuildBank(){bank=[...bank.filter(x=>!x.custom),...customSentences.map(x=>({...x,custom:true}))]}
+rebuildBank();
+function persistCustom(){try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(customSentences))}catch(e){alert("저장 공간을 사용할 수 없습니다. Safari 설정을 확인해 주세요.")}}
 const $=id=>document.getElementById(id);let queue=[],idx=0,done=0,correct=0,wrong=[],current=null,answered=false;
 function loadStats(){try{const raw=window.localStorage.getItem("bizEngStats");const parsed=raw?JSON.parse(raw):null;if(parsed&&typeof parsed==="object")return {total:Number(parsed.total)||0,correct:Number(parsed.correct)||0,wrong:Array.isArray(parsed.wrong)?parsed.wrong.filter(x=>Number.isInteger(x)&&x>=0&&x<bank.length):[]};}catch(e){}return {total:0,correct:0,wrong:[]};}
 let stats=loadStats();
@@ -92,7 +160,55 @@ $("answer").disabled=true;$("check").disabled=true;$("after").classList.remove("
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function next(){idx++;if(idx>=queue.length){finish();return}show()}
 function finish(){$("quiz").classList.add("hidden");$("summary").classList.remove("hidden");$("summaryText").innerHTML=`이번에는 <b>${done}문제</b> 중 <b>${correct}문제</b>를 기준 문장과 핵심 표현에 맞게 작성했어요. 정답률: <b>${done?Math.round(correct/done*100):0}%</b>`;$("bar").style.width="100%";$("wrongList").innerHTML=wrong.length?wrong.map(i=>`<div class="item"><span>${escapeHtml(bank[i].k)}</span><small>${escapeHtml(bank[i].a)}</small></div>`).join(""):"<p class='small'>이번 세션에서 저장된 오답이 없습니다.</p>"}
-$("start").onclick=()=>start(false);$("wrongOnly").onclick=()=>start(true);$("check").onclick=evaluate;$("next").onclick=next;$("skip").onclick=()=>{if(confirm("이 문제를 건너뛸까요?"))next()};$("hint").onclick=()=>{let f=$("feedback");f.className="feedback";f.innerHTML=`<h3>힌트</h3><p>${escapeHtml(current.h)}</p>`;f.classList.remove("hidden")};$("saveWrong").onclick=()=>{let i=queue[idx];if(!stats.wrong.includes(i))stats.wrong.push(i);saveStats();$("saveWrong").textContent="오답 노트에 저장됨"};$("again").onclick=()=>start(false);$("answer").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!answered)evaluate()});saveStats();
+$("start").onclick=()=>start(false);$("wrongOnly").onclick=()=>start(true);$("check").onclick=evaluate;$("next").onclick=next;$("skip").onclick=()=>{if(confirm("이 문제를 건너뛸까요?"))next()};$("hint").onclick=()=>{let f=$("feedback");f.className="feedback";f.innerHTML=`<h3>힌트</h3><p>${escapeHtml(current.h)}</p>`;f.classList.remove("hidden")};$("saveWrong").onclick=()=>{let i=queue[idx];if(!stats.wrong.includes(i))stats.wrong.push(i);saveStats();$("saveWrong").textContent="오답 노트에 저장됨"};$("again").onclick=()=>start(false);$("answer").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!answered)evaluate()});
+
+let editingCustomId=null;
+function clearSentenceForm(){
+ editingCustomId=null;$("newTopic").value="";$("newKorean").value="";$("newEnglish").value="";
+ $("addSentence").textContent="＋ 문장 저장";$("cancelEdit").classList.add("hidden");
+}
+function renderCustomList(){
+ $("customCount").textContent=`추가 문장 ${customSentences.length}개`;
+ const list=$("customList");
+ if(!customSentences.length){list.innerHTML='<p class="small">아직 추가한 문장이 없습니다. 위에서 첫 문장을 등록해 보세요!</p>';return}
+ list.innerHTML=customSentences.map(s=>`
+  <div class="item">
+   <div class="item-copy"><strong>${escapeHtml(s.k)}</strong><small>${escapeHtml(s.a)}</small><small>주제: ${escapeHtml(s.c||"기타")}</small></div>
+   <div class="item-buttons"><button class="secondary" data-edit="${escapeHtml(s.id)}">수정</button><button class="ghost" data-delete="${escapeHtml(s.id)}">삭제</button></div>
+  </div>`).join("");
+ list.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>editCustom(btn.dataset.edit)));
+ list.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",()=>deleteCustom(btn.dataset.delete)));
+}
+function addOrUpdateCustom(){
+ const c=$("newTopic").value.trim()||"기타",k=$("newKorean").value.trim(),a=$("newEnglish").value.trim();
+ if(!k||!a){alert("한국어 문장과 영어 모범답안을 모두 입력해 주세요.");return}
+ if(editingCustomId){
+  customSentences=customSentences.map(s=>s.id===editingCustomId?{...s,c,k,a}:s);
+ }else{
+  customSentences.push({id:"custom-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),c,k,a,v:[],h:"핵심 표현을 떠올리며 문장을 작성해 보세요."});
+ }
+ persistCustom();rebuildBank();saveStats();renderCustomList();clearSentenceForm();
+}
+function editCustom(id){
+ const s=customSentences.find(x=>x.id===id);if(!s)return;
+ editingCustomId=id;$("newTopic").value=s.c||"";$("newKorean").value=s.k;$("newEnglish").value=s.a;
+ $("addSentence").textContent="변경 내용 저장";$("cancelEdit").classList.remove("hidden");
+ $("notebook").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function deleteCustom(id){
+ const s=customSentences.find(x=>x.id===id);if(!s)return;
+ if(!confirm("이 학습 문장을 삭제할까요?"))return;
+ const oldIndex=bank.findIndex(x=>x.custom&&x.id===id);
+ customSentences=customSentences.filter(x=>x.id!==id);persistCustom();rebuildBank();
+ if(oldIndex>=0)stats.wrong=stats.wrong.filter(i=>i!==oldIndex).map(i=>i>oldIndex?i-1:i);
+ // Existing built-in indices remain stable; custom entries are always appended.
+ saveStats();renderCustomList();if(editingCustomId===id)clearSentenceForm();
+}
+$("addSentence").onclick=addOrUpdateCustom;
+$("cancelEdit").onclick=clearSentenceForm;
+renderCustomList();
+
+saveStats();
 // Canvas ambient background
 const c=$("bg"),ctx=c&&c.getContext?c.getContext("2d"):null;let dots=[];if(ctx){function resize(){const w=window.innerWidth||360,h=window.innerHeight||640,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);dots=Array.from({length:55},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,v:Math.random()*.22+.04}))}function draw(){const w=window.innerWidth||360,h=window.innerHeight||640;ctx.clearRect(0,0,w,h);for(const d of dots){d.y-=d.v;if(d.y<0)d.y=h;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fillStyle="rgba(150,170,255,.32)";ctx.fill()}if(window.requestAnimationFrame)requestAnimationFrame(draw)}if(window.addEventListener)window.addEventListener("resize",resize);resize();draw();}
 </script></body></html>
